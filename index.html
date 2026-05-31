@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harmonik Yönetimi İleri Seviye Eğitim Platformu</title>
+    <style>
+        :root { --primary: #1a2a6c; --secondary: #b21f1f; --accent: #fdbb2d; --bg: #f8f9fa; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { width: 90%; max-width: 900px; background: white; padding: 40px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); position: relative; }
+        .progress-bar { height: 10px; background: #eee; border-radius: 5px; margin-bottom: 20px; overflow: hidden; }
+        #progress { height: 100%; background: var(--primary); transition: 0.3s; width: 2%; }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        h1 { color: var(--primary); border-bottom: 3px solid var(--accent); padding-bottom: 10px; font-size: 1.5em; }
+        p { line-height: 1.8; color: #444; font-size: 1.1em; }
+        .interactive-box { background: #fff3cd; border-left: 6px solid var(--accent); padding: 20px; margin: 25px 0; border-radius: 5px; }
+        input[type="text"] { padding: 10px; width: 200px; border: 2px solid #ddd; border-radius: 5px; font-size: 1em; }
+        .btn { background: var(--primary); color: white; border: none; padding: 15px 30px; border-radius: 8px; cursor: pointer; font-size: 1.1em; font-weight: bold; margin-top: 20px; }
+        .btn:hover { background: var(--secondary); }
+        /* Sertifika Stili */
+        #certificate { display: none; text-align: center; border: 15px double #c5a059; padding: 50px; background: white; margin-top: 20px; }
+        .cert-header { font-family: 'Georgia', serif; color: #c5a059; font-size: 3em; margin: 0; }
+        .signature-area { display: flex; justify-content: space-around; margin-top: 50px; font-weight: bold; border-top: 1px solid #ccc; padding-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="progress-bar"><div id="progress"></div></div>
+    <div id="content">
+        <!-- İçerik JavaScript ile 50 sayfa olarak basılacak -->
+    </div>
+
+    <div id="final-screen" style="display:none;">
+        <div id="success-msg">
+            <h2 id="score-text"></h2>
+            <div id="certificate">
+                <p>GBD Consultancy & Fatih Mühendislik</p>
+                <h1 class="cert-header">BAŞARI SERTİFİKASI</h1>
+                <p>Sayın</p>
+                <h2 id="cert-name" style="text-decoration: underline; font-size: 2em;"></h2>
+                <p>"Harmonikler ve Korunma Yöntemleri" 50 Sayfalık İleri Seviye Eğitim Programını başarıyla tamamlayarak bu belgeyi almaya hak kazanmıştır.</p>
+                <div class="signature-area">
+                    <div>GBD Consultancy<br><small>Dijital Onaylı</small></div>
+                    <div>Fatih Mühendislik<br><small>Teknik Onaylı</small></div>
+                </div>
+            </div>
+        </div>
+        <div id="fail-msg" style="display:none; text-align:center;">
+            <h2>Maalesef Başarısız Oldunuz.</h2>
+            <p>Sertifika için %70 (35 doğru) gereklidir. Puanınız: <span id="fail-score"></span></p>
+            <button class="btn" onclick="location.reload()">Tekrar Dene</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const trainingData = [
+        { t: "Giriş: Harmonik Nedir?", c: "Harmonikler, temel frekansın (50Hz) tam sayı katlarıdır. Kaynağa göre 3, 5, 7 gibi tekil; 2, 4 gibi çift katlar oluşur [1].", q: "Türkiye şebekesinde 5. harmoniğin frekansı kaç Hz'dir?", a: "250" },
+        { t: "Temel Bileşen", c: "Şebekede bozulma yoksa sadece 50Hz sinüs dalgası görülür. Harmonikler bu dalgayı deforme eder [1].", q: "3. harmonik saniyede kaç kez salınım yapar?", a: "150" },
+        { t: "THD-V Parametresi", c: "Toplam Gerilim Harmonik Bozulma Oranıdır. Standartlarda kritik bir eşiktir [2].", q: "THD-V'nin açılımındaki 'V' hangi kavramı temsil eder? (Türkçe)", a: "gerilim" },
+        { t: "THD-I Parametresi", c: "Toplam Akım Harmonik Bozulma Oranıdır. Tesisten tesise değişkenlik gösterir [2].", q: "Akım harmoniği kısaltması nedir?", a: "thd-i" },
+        { t: "Harmoniklerin Zararları", c: "Ekipman ömrü kısalır, verimlilik azalır ve kontrol kartlarında arızalar görülür [3].", q: "Harmonikler trafoların gereksiz yere _________ sebep olur?", a: "yüklenmesine" },
+        { t: "Vaka Analizi: Robotlar", c: "Hassas yükler (robotik kollar) harmoniklerden en çok etkilenen gruptur [4].", q: "Robotik sistemlerde en çok hangi parça arızalanır?", a: "elektronik kart" },
+        { t: "Alçak Gerilim Sınırları", c: "IEEE ve EMO standartlarına göre alçak gerilimde THD-V sınırı %8'dir [5, 6].", q: "LV şebekede THD-V yüzde kaçı geçmemelidir?", a: "8" },
+        { t: "Orta Gerilim Sınırları", c: "Gerilim seviyesi arttıkça izin verilen harmonik sınırı düşer [5].", q: "OG şebekede THD-V sınırı yüzde kaçtır?", a: "5" },
+        { t: "Akım Harmonikleri ve Kısa Devre", c: "Akım harmoniği limitleri tesisin kısa devre gücüne göre değişir [7].", q: "Limitleri belirleyen güç tipine ne denir? (İpucu: K... Devre)", a: "kısa devre" },
+        { t: "Harmonik Kaynağı: Sürücüler", c: "Endüstrideki harmoniklerin %80'i motor sürücülerinden (VFD) kaynaklanır [8].", q: "Motor sürücüleri harmoniklerin yüzde kaçından sorumludur?", a: "80" },
+        { t: "6-Darbeli Doğrultucular", c: "En yaygın ve en kirletici sürücü tipidir. Filtresiz %40-60 arası THD-I üretir [9, 10].", q: "Darbe sayısı kaç olan sürücü daha çok kirlilik üretir?", a: "6" },
+        { t: "12-Darbeli Çözümler", c: "Darbe sayısı arttıkça harmonik kirliliği azalır. %10 seviyelerine düşer [9].", q: "12 darbeli sürücüde kirlilik yaklaşık yüzde kaçtır?", a: "10" },
+        { t: "AFE (Active Front End)", c: "IGBT anahtarlamalı sürücülerdir. Kirlilik %4 seviyesine kadar iner [9].", q: "En temiz sürücü teknolojisi nedir? (Kısaltma)", a: "afe" },
+        { t: "Şok Filtreleri", c: "6-darbeli sürücü girişine takılan reaktörler kirliliği %30-35'e düşürür [8].", q: "Giriş şoku kirliliği yüzde kaça çeker?", a: "30" },
+        { t: "Yatırım Maliyeti", c: "AFE sürücüler, 6 darbeli sürücülere göre yaklaşık 2 kat daha pahalıdır [10].", q: "AFE sürücü yatırım maliyeti kaç kat fazladır?", a: "2" },
+        { t: "Rezonans Riski", c: "Standart kondansatörler harmonikli ortamda yüksek akım çekerek patlayabilir [11].", q: "Harmoniklerin kondansatör üzerindeki en büyük riski nedir?", a: "rezonans" },
+        { t: "Detuned (Akort Dışı) Filtre", c: "Kondansatör önüne seri reaktör bağlanarak rezonans önlenir [12].", q: "Rezonansı önleyen filtre tipine ne denir?", a: "detuned" },
+        { t: "P Faktörü (%7)", c: "Türkiye'de en yaygın detuned filtre oranı %7'dir (189 Hz) [13].", q: "En yaygın filtre faktörü yüzde kaçtır?", a: "7" },
+        { t: "P Faktörü (%14)", c: "3. harmoniğin yoğun olduğu tesislerde %14 (134 Hz) tercih edilir [12].", q: "3. harmonik varsa p faktörü kaç seçilmelidir?", a: "14" },
+        { t: "Aktif Harmonik Filtre (AHF)", c: "Sisteme ters fazda akım basarak harmoniği yok eden cihazdır [14].", q: "Ters fazda akım basan filtre tipi nedir?", a: "aktif" },
+        { t: "AHF Tepki Süresi", c: "Aktif filtreler 20 milisaniye gibi çok hızlı bir çevrimle çalışır [15].", q: "Aktif filtre çevrim süresi kaç ms'dir?", a: "20" },
+        { t: "Optimum Mühendislik", c: "Harmoniği sıfırlamak değil, standart limitlerin altına çekmek hedeflenmelidir [6].", q: "Harmoniği tamamen yok etmek yerine hangi mühendislik uygulanmalıdır?", a: "optimum" },
+        { t: "Ölçüm Sınıfı", c: "Harmonik analizi için A Class (Sınıf A) analizörler kullanılmalıdır [16].", q: "Güvenilir ölçüm için hangi sınıf analizör gereklidir?", a: "a" },
+        { t: "Tekil Harmonikler", c: "3, 5, 7, 11 gibi harmoniklerdir. Analizlerde en çok bunlar kullanılır [1].", q: "Tekil harmoniklere bir örnek verin (Sayı)", a: "5" },
+        { t: "Çift Harmonikler", c: "Genelde sistemdeki dengesizlik veya arıza durumunda ortaya çıkarlar [2].", q: "2, 4, 6 gibi harmoniklere ne ad verilir?", a: "çift" },
+        { t: "Kapasite Kaybı", c: "Harmoniklere maruz kalan kondansatörler zamanla kapasite kaybeder [17].", q: "Kondansatörün ömrünün bittiğini gösteren kayıp nedir?", a: "kapasite" },
+        { t: "Pasif Filtre Sınırı", c: "Pasif filtreler sadece kondansatörü korur, yükün harmoniğini temizlemez [14].", q: "Yükün harmoniğini temizlemeyen filtre tipi?", a: "pasif" },
+        { t: "Enerji Verimliliği", c: "Harmoniklerin temizlenmesi kablo kayıplarını (I²R) azaltır [3].", q: "Harmonik temizliği hangi kaybı azaltır?", a: "ısı" },
+        { t: "Nötr Akımı", c: "3. harmonikler nötr hattı üzerinde toplanarak aşırı ısınmaya yol açar [1].", q: "3. harmoniklerin toplandığı hat hangisidir?", a: "nötr" },
+        { t: "IEEE 519-2022", c: "Güncel harmonik sınırlarını belirleyen uluslararası standarttır [5].", q: "Harmonik standart numarasını yazın.", a: "519" },
+        { t: "Analizör Bağlantısı", c: "Ölçüm yapılırken akım trafolarının yönü ve gerilim bağlantısı doğru olmalıdır [4].", q: "Akım ölçümü için ne kullanılır?", a: "akım trafosu" },
+        { t: "Reaktör Seçimi", c: "Reaktörler, harmonik frekansında kondansatörün empedansını artırır [12].", q: "Kondansatör önüne bağlanan koruyucu devre elemanı?", a: "reaktör" },
+        { t: "Sıcaklık Etkisi", c: "Harmonikler trafo çekirdeklerinde histerezis kayıplarını artırarak sıcaklığı yükseltir [3].", q: "Harmonik trafolarda neyi artırır?", a: "sıcaklık" },
+        { t: "Faz Farkı", c: "Aktif filtreler 180 derece faz farkı ile çalışır [15].", q: "Aktif filtre kaç derece faz farkı ile akım üretir?", a: "180" },
+        { t: "Simülasyon", c: "Kurulmamış tesislerde harmonik riskini görmek için simülasyon yapılmalıdır [16].", q: "İşletmeye alınmamış tesislerde yapılan çalışma?", a: "simülasyon" },
+        { t: "Harmonik Filtreli Kompanzasyon", c: "Reaktör ve kondansatörden oluşan sistemdir [11].", q: "Reaktörlü kompanzasyonun diğer adı?", a: "harmonik filtreli" },
+        { t: "Gerilim Çentiği (Notching)", c: "Özellikle tristörlü sürücüler gerilim dalgasında çentik oluşturur [7].", q: "Gerilimdeki keskin bozulmalara ne denir?", a: "çentik" },
+        { t: "Sürekli İzleme", c: "Güç kalitesi bir anlık değil, sürekli izlenmesi gereken bir süreçtir [16].", q: "Analiz için önerilen en kısa izleme süresi (Gün)?", a: "7" },
+        { t: "UPS Sistemleri", c: "UPS'ler hem harmonik üreticisi hem de harmonik mağduru olabilirler.", q: "Kesintisiz güç kaynaklarının kısaltması?", a: "ups" },
+        { t: "LED Aydınlatma", c: "LED sürücüleri düşük güçte olsalar da çok sayıda olduklarında ciddi harmonik üretirler.", q: "Modern aydınlatma kaynaklı harmonik sebebi?", a: "led" },
+        { t: "Kompanzasyon Hatası", c: "Harmonik filtre takılmadan yapılan kompanzasyon sistemi bozar [18].", q: "Filtresiz kompanzasyon neye sebep olur?", a: "rezonans" },
+        { t: "Aktif Filtre Kapasitesi", c: "AHF'ler amper (A) cinsinden boyutlandırılır [6].", q: "Aktif filtre birimi nedir?", a: "amper" },
+        { t: "Pasif Filtre Kapasitesi", c: "Pasif filtreler kVAr cinsinden boyutlandırılır [19].", q: "Pasif filtre birimi nedir?", a: "kvar" },
+        { t: "Gerilim Harmonikleri (BG)", c: "Yüksek gerilimde sınırlar daha dardır (%1.5 - %3) [5].", q: "Gerilim yükseldikçe harmonik sınırı ne olur? (Artar/Azalır)", a: "azalır" },
+        { t: "TDD (Total Demand Distortion)", c: "Yük akımına oranlanmış toplam bozulmadır [5].", q: "Akım bozulmasının yükle oranlanmış hali? (Kısaltma)", a: "tdd" },
+        { t: "Paralel Bağlantı", c: "Aktif filtreler sisteme paralel bağlanır [15].", q: "Aktif filtrelerin bağlantı şekli?", a: "paralel" },
+        { t: "Haberleşme Bozulmaları", c: "Yüksek frekanslı harmonikler data hatlarını etkiler [3].", q: "Harmonikler neyi etkileyerek yanlış sinyallere yol açar?", a: "haberleşme" },
+        { t: "İzolasyon Yaşlanması", c: "Harmonikler motor ve kablo izolasyonunu hızla yaşlandırır [3].", q: "Yüksek ısı neyi yaşlandırır?", a: "izolasyon" },
+        { t: "Fatura Cezaları", c: "THD-V sınırları aşılırsa dağıtım şirketi ceza kesebilir [2].", q: "Sınır aşımında karşılaşılan mali risk?", a: "fatura cezası" },
+        { t: "Sonuç ve Özet", c: "Doğru analiz, doğru ürün seçimi ve optimum mühendislik ile harmonikler yönetilebilir [20].", q: "Sertifika için hazır mısınız? (Evet yazın)", a: "evet" }
+    ];
+
+    let currentStep = 0;
+    let score = 0;
+
+    function renderPage() {
+        const data = trainingData[currentStep];
+        const html = `
+            <div class="page active">
+                <h1>Sayfa ${currentStep + 1}: ${data.t}</h1>
+                <p>${data.c}</p>
+                <div class="interactive-section">
+                    <div class="interactive-box">
+                        <strong>SORU:</strong> ${data.q}<br><br>
+                        <input type="text" id="userInput" placeholder="Cevabınızı yazın...">
+                    </div>
+                </div>
+                <button class="btn" onclick="checkAnswer()">Sonraki Sayfaya Geç</button>
+            </div>
+        `;
+        document.getElementById('content').innerHTML = html;
+        document.getElementById('progress').style.width = ((currentStep + 1) / 50 * 100) + '%';
+    }
+
+    function checkAnswer() {
+        const userAns = document.getElementById('userInput').value.toLowerCase().trim();
+        const correctAns = trainingData[currentStep].a.toLowerCase();
+
+        if (userAns === correctAns) {
+            score++;
+            alert("Tebrikler, doğru cevap!");
+        } else {
+            alert("Hatalı cevap. Doğru: " + trainingData[currentStep].a);
+        }
+
+        currentStep++;
+        if (currentStep < 50) {
+            renderPage();
+        } else {
+            showFinal();
+        }
+    }
+
+    function showFinal() {
+        document.getElementById('content').style.display = 'none';
+        const finalScreen = document.getElementById('final-screen');
+        finalScreen.style.display = 'block';
+        const percent = (score / 50) * 100;
+        
+        if (percent >= 70) {
+            const name = prompt("Tebrikler! %70 barajını geçtiniz. Sertifikanızdaki adınızı girin:");
+            document.getElementById('cert-name').innerText = name || "Katılımcı";
+            document.getElementById('score-text').innerText = "Başarı Oranınız: %" + percent;
+            document.getElementById('certificate').style.display = 'block';
+        } else {
+            document.getElementById('fail-msg').style.display = 'block';
+            document.getElementById('fail-score').innerText = "%" + percent;
+        }
+    }
+
+    renderPage();
+</script>
+</body>
+</html>
